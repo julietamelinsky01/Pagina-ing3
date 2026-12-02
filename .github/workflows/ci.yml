@@ -169,6 +169,8 @@ jobs:
   # --- Promoción a QA: arranca donde termina la verificación ---
   deploy-qa:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read                           # sólo llama al hook y hace curl: no escribe nada en el repo
     needs: [build-backend, build-frontend]     # sin CI verde no hay deploy
     if: github.ref == 'refs/heads/main'        # los PRs verifican; sólo main despliega
     environment: qa                            # hereda los secrets de QA (los deploy hooks) y suma al historial de Deployments
@@ -225,6 +227,8 @@ jobs:
   # --- Las dos suites contra QA: integración (api) y e2e (navegador), en ese orden ---
   integracion:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read                           # baja el código para correr las pruebas: nada más
     needs: deploy-qa                           # QA ya está ejecutando la imagen de ESTA corrida
     if: github.ref == 'refs/heads/main'
     environment: qa                            # de acá salen E2E_USER / E2E_PASSWORD (secrets del environment qa)
@@ -259,10 +263,12 @@ jobs:
         with:
           name: playwright-report-integracion  # distinto del de e2e: dos iguales rompen la corrida
           path: frontend/playwright-report
-          retention-days: 7
+          retention-days: 30                   # con 7 días los reportes de la corrida roja del TP7 vencieron antes de la defensa
 
   e2e:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read                           # baja el código para correr las pruebas: nada más
     needs: integracion                         # si la api está rota, no gastamos un browser en confirmarlo
     if: github.ref == 'refs/heads/main'
     environment: qa
@@ -297,11 +303,13 @@ jobs:
         with:
           name: playwright-report-e2e
           path: frontend/playwright-report
-          retention-days: 7
+          retention-days: 30                   # con 7 días los reportes de la corrida roja del TP7 vencieron antes de la defensa
 
   # --- Promoción a PRODUCCIÓN: la misma cadena, con una puerta humana ---
   deploy-prod:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read                           # sólo llama al hook y hace curl: no escribe nada en el repo
     needs: e2e                                 # EL gate: sin integración y e2e verdes ni siquiera se pide aprobación
     if: github.ref == 'refs/heads/main'
     environment: production                    # acá está la aprobación: el job queda en "Waiting" hasta que un reviewer la dé
