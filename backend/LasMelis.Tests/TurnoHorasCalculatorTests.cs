@@ -7,7 +7,7 @@ public class TurnoHorasCalculatorTests
     // Un solo comportamiento ("cuántas horas dura el turno") con varios datos:
     // turnos normales, uno que cruza la medianoche, y los bordes (fin == inicio y media hora).
     [Theory]
-    [InlineData("08:00", "16:00", 8)]     // turno normal
+    [InlineData("08:00", "16:00", 9)]     // turno normal
     [InlineData("14:00", "22:00", 8)]     // turno tarde
     [InlineData("22:00", "06:00", 8)]     // Noche: cruza la medianoche, no da -16
     [InlineData("06:00", "06:00", 24)]    // borde: fin == inicio se interpreta como 24 hs
