@@ -33,7 +33,11 @@ public class ExceptionHandlingMiddleware
 
             if (status == StatusCodes.Status500InternalServerError)
             {
-                _logger.LogError(ex, "Error no controlado procesando {Method} {Path}", context.Request.Method, context.Request.Path);
+                // El método y la ruta los escribe quien hace el pedido: se les sacan los saltos de línea
+                // para que nadie pueda inventar renglones falsos en el log (alerta de CodeQL, log injection).
+                var metodo = context.Request.Method.Replace("\r", "").Replace("\n", "");
+                var ruta = context.Request.Path.ToString().Replace("\r", "").Replace("\n", "");
+                _logger.LogError(ex, "Error no controlado procesando {Method} {Path}", metodo, ruta);
             }
 
             context.Response.ContentType = "application/json";

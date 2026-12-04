@@ -125,9 +125,5 @@ app.MapMethods("/health", new[] { "GET", "HEAD" }, async (AppDbContext db, Cance
         ? Results.Ok(new { status = "ok" })
         : Results.Json(new { status = "db-unavailable" }, statusCode: StatusCodes.Status503ServiceUnavailable));
 
-// TEMPORAL (integrador): un error a propósito para tener en Sentry un evento de los últimos 30 días.
-// Se saca en el PR siguiente, igual que en el TP9.
-app.MapGet("/api/falla", string () => throw new InvalidOperationException("Falla de prueba del integrador"));
-
 
 app.Run();
